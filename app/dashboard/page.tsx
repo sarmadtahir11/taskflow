@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import {
@@ -12,21 +11,10 @@ import {
   deleteTask,
 } from "@/lib/taskService";
 
-interface Task {
-  _id: string;
-  title: string;
-  completed: boolean;
-  priority?: string;
-}
-
-interface FormData {
-  title: string;
-  priority: string;
-}
+import type { Task, TaskFormData } from "@/types";
+import { UI_STYLES, PRIORITY_OPTIONS } from "@/constants";
 
 export default function Dashboard() {
-  const router = useRouter();
-
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -38,7 +26,7 @@ export default function Dashboard() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormData>();
+  } = useForm<TaskFormData>();
 
   // Get tasks from database
   async function fetchTasks() {
@@ -74,7 +62,6 @@ export default function Dashboard() {
       }
 
       window.location.href = "/signin";
-
     } catch (error) {
       console.log(error);
       setError("Could not logout. Please try again.");
@@ -82,8 +69,8 @@ export default function Dashboard() {
     }
   }
 
-  // Add new task using React Hook Form
-  async function addTask(formData: FormData) {
+  // Add new task
+  async function addTask(formData: TaskFormData) {
     try {
       setSaving(true);
       setError("");
@@ -96,7 +83,6 @@ export default function Dashboard() {
       setTasks((previousTasks) => [data.task, ...previousTasks]);
 
       reset();
-
     } catch (error) {
       console.log(error);
       setError("Could not add task.");
@@ -146,52 +132,50 @@ export default function Dashboard() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-slate-950 p-6 text-white md:p-10">
+    <main className={UI_STYLES.page}>
 
       {/* Header */}
-      <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-blue-400">
-          TaskFlow
-        </h1>
+      <header className={UI_STYLES.header}>
+        <h1 className={UI_STYLES.logo}>TaskFlow</h1>
 
         <button
           onClick={handleLogout}
           disabled={loggingOut}
-          className="rounded-lg bg-red-600 px-4 py-2 hover:bg-red-700 disabled:opacity-50"
+          className={UI_STYLES.dangerButton}
         >
           {loggingOut ? "Logging out..." : "Logout"}
         </button>
       </header>
 
       {/* Dashboard Heading */}
-      <section className="mt-10">
-        <h2 className="text-3xl font-bold">Dashboard</h2>
+      <section className={UI_STYLES.dashboardIntro}>
+        <h2 className={UI_STYLES.pageHeading}>Dashboard</h2>
 
-        <p className="mt-2 text-slate-400">
+        <p className={`mt-2 ${UI_STYLES.mutedText}`}>
           Welcome! Manage your daily tasks here.
         </p>
       </section>
 
       {/* Statistics */}
-      <section className="mt-8 grid gap-5 md:grid-cols-3">
+      <section className={UI_STYLES.statisticsGrid}>
 
-        <div className="rounded-xl bg-slate-900 p-6">
-          <p className="text-slate-400">Total Tasks</p>
-          <h3 className="mt-2 text-3xl font-bold">
+        <div className={UI_STYLES.card}>
+          <p className={UI_STYLES.mutedText}>Total Tasks</p>
+          <h3 className={UI_STYLES.statisticNumber}>
             {tasks.length}
           </h3>
         </div>
 
-        <div className="rounded-xl bg-slate-900 p-6">
-          <p className="text-slate-400">Completed</p>
-          <h3 className="mt-2 text-3xl font-bold text-green-400">
+        <div className={UI_STYLES.card}>
+          <p className={UI_STYLES.mutedText}>Completed</p>
+          <h3 className={UI_STYLES.completedNumber}>
             {completedTasks}
           </h3>
         </div>
 
-        <div className="rounded-xl bg-slate-900 p-6">
-          <p className="text-slate-400">Pending</p>
-          <h3 className="mt-2 text-3xl font-bold text-yellow-400">
+        <div className={UI_STYLES.card}>
+          <p className={UI_STYLES.mutedText}>Pending</p>
+          <h3 className={UI_STYLES.pendingNumber}>
             {tasks.length - completedTasks}
           </h3>
         </div>
@@ -199,13 +183,13 @@ export default function Dashboard() {
       </section>
 
       {/* Add Task Form */}
-      <section className="mt-10 rounded-xl bg-slate-900 p-6">
+      <section className={UI_STYLES.addTaskSection}>
 
-        <h3 className="text-xl font-bold">Add New Task</h3>
+        <h3 className={UI_STYLES.heading}>Add New Task</h3>
 
         <form
           onSubmit={handleSubmit(addTask)}
-          className="mt-4 flex flex-col gap-3 sm:flex-row"
+          className={UI_STYLES.form}
         >
           <div className="flex-1">
             <input
@@ -214,13 +198,14 @@ export default function Dashboard() {
               {...register("title", {
                 required: "Task name is required",
                 validate: (value) =>
-                  value.trim().length > 0 || "Task name cannot be empty",
+                  value.trim().length > 0 ||
+                  "Task name cannot be empty",
               })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-blue-500"
+              className={UI_STYLES.input}
             />
 
             {errors.title && (
-              <p className="mt-1 text-sm text-red-400">
+              <p className={UI_STYLES.validationError}>
                 {errors.title.message}
               </p>
             )}
@@ -231,19 +216,22 @@ export default function Dashboard() {
               {...register("priority", {
                 required: "Please select a priority",
               })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
+              className={UI_STYLES.input}
               defaultValue=""
             >
               <option value="" disabled>
                 Select Priority
               </option>
-              <option value="High">High Priority</option>
-              <option value="Medium">Medium Priority</option>
-              <option value="Low">Low Priority</option>
+
+              {PRIORITY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
 
             {errors.priority && (
-              <p className="mt-1 text-sm text-red-400">
+              <p className={UI_STYLES.validationError}>
                 {errors.priority.message}
               </p>
             )}
@@ -252,7 +240,7 @@ export default function Dashboard() {
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-700 disabled:opacity-50"
+            className={UI_STYLES.primaryButton}
           >
             {saving ? "Adding..." : "Add Task"}
           </button>
@@ -262,53 +250,55 @@ export default function Dashboard() {
 
       {/* Error Message */}
       {error && (
-        <p className="mt-5 rounded-lg bg-red-900/40 p-3 text-red-300">
+        <p className={UI_STYLES.errorMessage}>
           {error}
         </p>
       )}
 
       {/* Task List */}
-      <section className="mt-8 rounded-xl bg-slate-900 p-6">
+      <section className={UI_STYLES.taskListSection}>
 
-        <h3 className="text-xl font-bold">My Tasks</h3>
+        <h3 className={UI_STYLES.heading}>My Tasks</h3>
 
-        <div className="mt-5 space-y-3">
+        <div className={UI_STYLES.taskList}>
 
           {loading ? (
-            <p className="text-slate-400">Loading tasks...</p>
+            <p className={UI_STYLES.mutedText}>
+              Loading tasks...
+            </p>
           ) : tasks.length === 0 ? (
-            <p className="text-slate-400">
+            <p className={UI_STYLES.mutedText}>
               No tasks found. Add your first task!
             </p>
           ) : (
             tasks.map((task) => (
               <div
                 key={task._id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-800 p-4"
+                className={UI_STYLES.taskItem}
               >
                 <div>
                   <span
                     className={
                       task.completed
-                        ? "text-slate-500 line-through"
-                        : "text-white"
+                        ? UI_STYLES.completedTask
+                        : UI_STYLES.pendingTask
                     }
                   >
                     {task.title}
                   </span>
 
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className={UI_STYLES.smallMutedText}>
                     Priority: {task.priority || "Not set"}
                   </p>
                 </div>
 
-                <div className="flex gap-2">
+                <div className={UI_STYLES.taskActions}>
                   <button
                     onClick={() => toggleTask(task)}
-                    className={`rounded-lg px-3 py-2 text-sm ${
+                    className={`${UI_STYLES.taskButton} ${
                       task.completed
-                        ? "bg-green-700"
-                        : "bg-blue-600 hover:bg-blue-700"
+                        ? UI_STYLES.completedButton
+                        : UI_STYLES.incompleteButton
                     }`}
                   >
                     {task.completed ? "Completed" : "Complete"}
@@ -316,7 +306,7 @@ export default function Dashboard() {
 
                   <button
                     onClick={() => removeTask(task._id)}
-                    className="rounded-lg bg-red-600 px-3 py-2 text-sm hover:bg-red-700"
+                    className={UI_STYLES.deleteButton}
                   >
                     Delete
                   </button>

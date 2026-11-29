@@ -1,74 +1,74 @@
+
 import Link from "next/link";
+import { UI_STYLES } from "@/constants";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-
-      <nav className="flex items-center justify-between px-10 py-6">
-        <h1 className="text-2xl font-bold text-blue-400">
+    <main className={UI_STYLES.landingPage}>
+      <nav className={UI_STYLES.landingNav}>
+        <h1 className={UI_STYLES.logo}>
           TaskFlow
         </h1>
 
-        <div className="flex gap-4">
+        <div className={UI_STYLES.landingNavLinks}>
           <Link
             href="/signin"
-            className="rounded-lg bg-blue-600 px-6 py-2 hover:bg-blue-700"
+            className={UI_STYLES.landingButton}
           >
             Sign In
           </Link>
 
           <Link
             href="/signup"
-            className="rounded-lg bg-blue-600 px-6 py-2 hover:bg-blue-700"
+            className={UI_STYLES.landingButton}
           >
             Sign Up
           </Link>
         </div>
       </nav>
 
-      <section className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
-
-        <h2 className="max-w-3xl text-5xl font-bold">
+      <section className={UI_STYLES.heroSection}>
+        <h2 className={UI_STYLES.heroTitle}>
           Manage Your Tasks.
-          <span className="text-blue-400"> Achieve More.</span>
+          <span className={UI_STYLES.heroHighlight}>
+            {" "}Achieve More.
+          </span>
         </h2>
 
-        <p className="mt-6 max-w-xl text-lg text-gray-400">
+        <p className={UI_STYLES.heroDescription}>
           Organize your daily work, track your progress
           and stay productive with TaskFlow.
         </p>
       </section>
 
-      <section className="grid gap-6 px-10 pb-16 md:grid-cols-3">
-
-        <div className="rounded-xl bg-slate-900 p-8">
-          <h3 className="text-xl font-bold">Organize Tasks</h3>
-          <p className="mt-3 text-gray-400">
+      <section className={UI_STYLES.featuresGrid}>
+        <div className={UI_STYLES.featureCard}>
+          <h3 className={UI_STYLES.featureTitle}>
+            Organize Tasks
+          </h3>
+          <p className={UI_STYLES.featureDescription}>
             Manage all your tasks in one place.
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-900 p-8">
-          <h3 className="text-xl font-bold">Track Progress</h3>
-          <p className="mt-3 text-gray-400">
+        <div className={UI_STYLES.featureCard}>
+          <h3 className={UI_STYLES.featureTitle}>
+            Track Progress
+          </h3>
+          <p className={UI_STYLES.featureDescription}>
             Monitor your daily productivity.
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-900 p-8">
-          <h3 className="text-xl font-bold">Stay Productive</h3>
-          <p className="mt-3 text-gray-400">
+        <div className={UI_STYLES.featureCard}>
+          <h3 className={UI_STYLES.featureTitle}>
+            Stay Productive
+          </h3>
+          <p className={UI_STYLES.featureDescription}>
             Complete your work on time.
           </p>
         </div>
-
       </section>
-
     </main>
   );
 }
-
-
-
-
-

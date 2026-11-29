@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import clientPromise from "@/lib/mongodb";
 import { verifyAccessToken } from "@/lib/tokens";
+import type { TokenPayload, TaskUpdates, TaskPriority } from "@/types";
 
 // Get tasks collection
 async function getTasksCollection() {
@@ -23,9 +24,7 @@ async function getLoggedInUserId() {
   }
 
   try {
-    const decoded = verifyAccessToken(token) as {
-      userId: string;
-    };
+    const decoded = verifyAccessToken(token) as TokenPayload;
 
     if (!decoded.userId || !ObjectId.isValid(decoded.userId)) {
       return null;
@@ -109,7 +108,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const allowedPriorities = ["High", "Medium", "Low"];
+    const allowedPriorities: TaskPriority[] = ["High", "Medium", "Low"];
 
     if (!allowedPriorities.includes(body.priority)) {
       return NextResponse.json(
@@ -174,12 +173,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    const updates: {
-      title?: string;
-      description?: string;
-      completed?: boolean;
-      priority?: string;
-    } = {};
+    const updates: TaskUpdates = {};
 
     if (body.title !== undefined) {
       if (
@@ -218,7 +212,7 @@ export async function PUT(request: Request) {
     }
 
     if (body.priority !== undefined) {
-      const allowedPriorities = ["High", "Medium", "Low"];
+      const allowedPriorities: TaskPriority[] = ["High", "Medium", "Low"];
 
       if (!allowedPriorities.includes(body.priority)) {
         return NextResponse.json(
@@ -314,7 +308,7 @@ export async function DELETE(request: Request) {
     console.error("DELETE Error:", error);
 
     return NextResponse.json(
-      { error: "Failed to delete task" },
+      { error: "Failed to delete tasks" },
       { status: 500 }
     );
   }

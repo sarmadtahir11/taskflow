@@ -2,18 +2,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 
-interface FormData {
-  email: string;
-  password: string;
-}
+import type { SignInFormData } from "@/types";
+import { UI_STYLES } from "@/constants";
 
 export default function SignIn() {
-  const router = useRouter();
-
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,9 +16,9 @@ export default function SignIn() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>();
+  } = useForm<SignInFormData>();
 
-  async function onSubmit(formData: FormData) {
+  async function onSubmit(formData: SignInFormData) {
     setMessage("");
     setLoading(true);
 
@@ -45,7 +40,6 @@ export default function SignIn() {
 
       setMessage("Login successful!");
       window.location.href = "/dashboard";
-
     } catch (error) {
       console.error("Login Error:", error);
       setMessage("Something went wrong");
@@ -55,25 +49,27 @@ export default function SignIn() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
-      <div className="w-full max-w-md rounded-2xl bg-slate-900 p-8 shadow-xl">
+    <main className={UI_STYLES.signInPage}>
+      <div className={UI_STYLES.authCard}>
 
-        <h1 className="text-center text-3xl font-bold text-blue-400">
+        <h1 className={UI_STYLES.authLogo}>
           TaskFlow
         </h1>
 
-        <h2 className="mt-6 text-center text-2xl font-semibold">
+        <h2 className={UI_STYLES.authTitle}>
           Welcome Back
         </h2>
 
-        <p className="mt-2 text-center text-slate-400">
+        <p className={UI_STYLES.authSubtitle}>
           Sign in to continue to your dashboard
         </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5">
-
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className={UI_STYLES.authForm}
+        >
           <div>
-            <label className="mb-2 block text-sm">
+            <label className={UI_STYLES.fieldLabel}>
               Email Address
             </label>
 
@@ -87,18 +83,18 @@ export default function SignIn() {
                   message: "Enter a valid email",
                 },
               })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-blue-500"
+              className={UI_STYLES.input}
             />
 
             {errors.email && (
-              <p className="mt-1 text-sm text-red-400">
+              <p className={UI_STYLES.validationError}>
                 {errors.email.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-2 block text-sm">
+            <label className={UI_STYLES.fieldLabel}>
               Password
             </label>
 
@@ -108,11 +104,11 @@ export default function SignIn() {
               {...register("password", {
                 required: "Password is required",
               })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-blue-500"
+              className={UI_STYLES.input}
             />
 
             {errors.password && (
-              <p className="mt-1 text-sm text-red-400">
+              <p className={UI_STYLES.validationError}>
                 {errors.password.message}
               </p>
             )}
@@ -121,22 +117,21 @@ export default function SignIn() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold hover:bg-blue-700 disabled:opacity-50"
+            className={UI_STYLES.authButton}
           >
             {loading ? "Signing In..." : "Sign In"}
           </button>
 
           {message && (
-            <p className="text-center text-sm text-red-400">
+            <p className={UI_STYLES.authMessage}>
               {message}
             </p>
           )}
-
         </form>
 
         <Link
           href="/"
-          className="mt-6 block text-center text-sm text-slate-400 hover:text-blue-400"
+          className={UI_STYLES.backLink}
         >
           Back to Home
         </Link>

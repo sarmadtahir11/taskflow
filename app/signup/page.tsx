@@ -4,11 +4,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-interface FormData {
-  name: string;
-  email: string;
-  password: string;
-}
+import type { SignUpFormData } from "@/types";
+import { UI_STYLES } from "@/constants";
 
 export default function SignupPage() {
   const [message, setMessage] = useState("");
@@ -19,9 +16,9 @@ export default function SignupPage() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormData>();
+  } = useForm<SignUpFormData>();
 
-  async function onSubmit(formData: FormData) {
+  async function onSubmit(formData: SignUpFormData) {
     setLoading(true);
     setMessage("");
 
@@ -43,7 +40,6 @@ export default function SignupPage() {
 
       setMessage("Registration successful!");
       reset();
-
     } catch (error) {
       console.error("Signup Error:", error);
       setMessage("Something went wrong");
@@ -53,12 +49,12 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
+    <main className={UI_STYLES.signUpPage}>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-md bg-slate-900 p-8 rounded-xl space-y-5"
+        className={`${UI_STYLES.authCard} space-y-5`}
       >
-        <h1 className="text-3xl font-bold text-center">
+        <h1 className={UI_STYLES.signUpTitle}>
           Create Account
         </h1>
 
@@ -69,11 +65,11 @@ export default function SignupPage() {
             {...register("name", {
               required: "Name is required",
             })}
-            className="w-full p-3 rounded bg-slate-800"
+            className={UI_STYLES.input}
           />
 
           {errors.name && (
-            <p className="text-sm text-red-400 mt-1">
+            <p className={UI_STYLES.validationError}>
               {errors.name.message}
             </p>
           )}
@@ -90,11 +86,11 @@ export default function SignupPage() {
                 message: "Enter a valid email",
               },
             })}
-            className="w-full p-3 rounded bg-slate-800"
+            className={UI_STYLES.input}
           />
 
           {errors.email && (
-            <p className="text-sm text-red-400 mt-1">
+            <p className={UI_STYLES.validationError}>
               {errors.email.message}
             </p>
           )}
@@ -111,11 +107,11 @@ export default function SignupPage() {
                 message: "Password must be at least 8 characters",
               },
             })}
-            className="w-full p-3 rounded bg-slate-800"
+            className={UI_STYLES.input}
           />
 
           {errors.password && (
-            <p className="text-sm text-red-400 mt-1">
+            <p className={UI_STYLES.validationError}>
               {errors.password.message}
             </p>
           )}
@@ -124,13 +120,13 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 p-3 rounded font-semibold disabled:opacity-50"
+          className={UI_STYLES.authButton}
         >
           {loading ? "Creating Account..." : "Sign Up"}
         </button>
 
         {message && (
-          <p className="text-center text-sm">
+          <p className={UI_STYLES.authMessage}>
             {message}
           </p>
         )}
