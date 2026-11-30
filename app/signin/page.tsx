@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,7 @@ import { useForm } from "react-hook-form";
 
 import type { SignInFormData } from "@/types";
 import { UI_STYLES } from "@/constants";
+import Button from "@/components/Button";
 
 export default function SignIn() {
   const [message, setMessage] = useState("");
@@ -51,14 +51,9 @@ export default function SignIn() {
   return (
     <main className={UI_STYLES.signInPage}>
       <div className={UI_STYLES.authCard}>
+        <h1 className={UI_STYLES.authLogo}>TaskFlow</h1>
 
-        <h1 className={UI_STYLES.authLogo}>
-          TaskFlow
-        </h1>
-
-        <h2 className={UI_STYLES.authTitle}>
-          Welcome Back
-        </h2>
+        <h2 className={UI_STYLES.authTitle}>Welcome Back</h2>
 
         <p className={UI_STYLES.authSubtitle}>
           Sign in to continue to your dashboard
@@ -114,13 +109,12 @@ export default function SignIn() {
             )}
           </div>
 
-          <button
+          <Button
+            text={loading ? "Signing In..." : "Sign In"}
             type="submit"
+            variant="auth"
             disabled={loading}
-            className={UI_STYLES.authButton}
-          >
-            {loading ? "Signing In..." : "Sign In"}
-          </button>
+          />
 
           {message && (
             <p className={UI_STYLES.authMessage}>
@@ -129,13 +123,9 @@ export default function SignIn() {
           )}
         </form>
 
-        <Link
-          href="/"
-          className={UI_STYLES.backLink}
-        >
+        <Link href="/" className={UI_STYLES.backLink}>
           Back to Home
         </Link>
-
       </div>
     </main>
   );

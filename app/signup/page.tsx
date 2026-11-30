@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -6,6 +5,7 @@ import { useForm } from "react-hook-form";
 
 import type { SignUpFormData } from "@/types";
 import { UI_STYLES } from "@/constants";
+import Button from "@/components/Button";
 
 export default function SignupPage() {
   const [message, setMessage] = useState("");
@@ -117,13 +117,12 @@ export default function SignupPage() {
           )}
         </div>
 
-        <button
+        <Button
+          text={loading ? "Creating Account..." : "Sign Up"}
           type="submit"
+          variant="auth"
           disabled={loading}
-          className={UI_STYLES.authButton}
-        >
-          {loading ? "Creating Account..." : "Sign Up"}
-        </button>
+        />
 
         {message && (
           <p className={UI_STYLES.authMessage}>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,6 +12,7 @@ import {
 
 import type { Task, TaskFormData } from "@/types";
 import { UI_STYLES, PRIORITY_OPTIONS } from "@/constants";
+import Button from "@/components/Button";
 
 export default function Dashboard() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -28,7 +28,6 @@ export default function Dashboard() {
     formState: { errors },
   } = useForm<TaskFormData>();
 
-  // Get tasks from database
   async function fetchTasks() {
     try {
       setError("");
@@ -47,7 +46,6 @@ export default function Dashboard() {
     fetchTasks();
   }, []);
 
-  // Logout user
   async function handleLogout() {
     try {
       setLoggingOut(true);
@@ -69,7 +67,6 @@ export default function Dashboard() {
     }
   }
 
-  // Add new task
   async function addTask(formData: TaskFormData) {
     try {
       setSaving(true);
@@ -91,7 +88,6 @@ export default function Dashboard() {
     }
   }
 
-  // Complete or undo task
   async function toggleTask(task: Task) {
     try {
       setError("");
@@ -111,7 +107,6 @@ export default function Dashboard() {
     }
   }
 
-  // Delete task
   async function removeTask(id: string) {
     try {
       setError("");
@@ -133,18 +128,16 @@ export default function Dashboard() {
 
   return (
     <main className={UI_STYLES.page}>
-
       {/* Header */}
       <header className={UI_STYLES.header}>
         <h1 className={UI_STYLES.logo}>TaskFlow</h1>
 
-        <button
+        <Button
+          text={loggingOut ? "Logging out..." : "Logout"}
+          variant="danger"
           onClick={handleLogout}
           disabled={loggingOut}
-          className={UI_STYLES.dangerButton}
-        >
-          {loggingOut ? "Logging out..." : "Logout"}
-        </button>
+        />
       </header>
 
       {/* Dashboard Heading */}
@@ -158,7 +151,6 @@ export default function Dashboard() {
 
       {/* Statistics */}
       <section className={UI_STYLES.statisticsGrid}>
-
         <div className={UI_STYLES.card}>
           <p className={UI_STYLES.mutedText}>Total Tasks</p>
           <h3 className={UI_STYLES.statisticNumber}>
@@ -179,12 +171,10 @@ export default function Dashboard() {
             {tasks.length - completedTasks}
           </h3>
         </div>
-
       </section>
 
       {/* Add Task Form */}
       <section className={UI_STYLES.addTaskSection}>
-
         <h3 className={UI_STYLES.heading}>Add New Task</h3>
 
         <form
@@ -237,15 +227,12 @@ export default function Dashboard() {
             )}
           </div>
 
-          <button
+          <Button
+            text={saving ? "Adding..." : "Add Task"}
             type="submit"
             disabled={saving}
-            className={UI_STYLES.primaryButton}
-          >
-            {saving ? "Adding..." : "Add Task"}
-          </button>
+          />
         </form>
-
       </section>
 
       {/* Error Message */}
@@ -257,11 +244,9 @@ export default function Dashboard() {
 
       {/* Task List */}
       <section className={UI_STYLES.taskListSection}>
-
         <h3 className={UI_STYLES.heading}>My Tasks</h3>
 
         <div className={UI_STYLES.taskList}>
-
           {loading ? (
             <p className={UI_STYLES.mutedText}>
               Loading tasks...
@@ -293,31 +278,27 @@ export default function Dashboard() {
                 </div>
 
                 <div className={UI_STYLES.taskActions}>
-                  <button
-                    onClick={() => toggleTask(task)}
-                    className={`${UI_STYLES.taskButton} ${
+                  <Button
+                    text={task.completed ? "Completed" : "Complete"}
+                    variant={
                       task.completed
-                        ? UI_STYLES.completedButton
-                        : UI_STYLES.incompleteButton
-                    }`}
-                  >
-                    {task.completed ? "Completed" : "Complete"}
-                  </button>
+                        ? "completed"
+                        : "incomplete"
+                    }
+                    onClick={() => toggleTask(task)}
+                  />
 
-                  <button
+                  <Button
+                    text="Delete"
+                    variant="delete"
                     onClick={() => removeTask(task._id)}
-                    className={UI_STYLES.deleteButton}
-                  >
-                    Delete
-                  </button>
+                  />
                 </div>
               </div>
             ))
           )}
-
         </div>
       </section>
-
     </main>
   );
 }
