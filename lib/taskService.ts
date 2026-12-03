@@ -1,4 +1,3 @@
-
 const API_URL = "/api/tasks";
 
 // Common API function

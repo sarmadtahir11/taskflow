@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import {
   verifyRefreshToken,
@@ -55,7 +54,7 @@ export async function POST(request: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 15 * 60,
+      maxAge: 15 * 60,  // 15 mins and 60 seconds
     });
 
     return response;
@@ -69,3 +68,6 @@ export async function POST(request: Request) {
     );
   }
 }
+
+
+

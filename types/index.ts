@@ -1,4 +1,3 @@
-
 export type TaskPriority = "High" | "Medium" | "Low";
 
 export interface Task {

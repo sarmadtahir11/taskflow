@@ -1,4 +1,3 @@
-
 import jwt from "jsonwebtoken";
 
 const accessSecret = process.env.JWT_ACCESS_SECRET;
