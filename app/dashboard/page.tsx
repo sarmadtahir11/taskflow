@@ -1,7 +1,14 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import {
   getTasks,
@@ -13,13 +20,17 @@ import {
 import type { Task, TaskFormData } from "@/types";
 import { UI_STYLES, PRIORITY_OPTIONS } from "@/constants";
 import Button from "@/components/Button";
+import { useUserStore } from "@/store/userStore";
 
 export default function Dashboard() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
+
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const user = useUserStore((state) => state.user);
+  const clearUser = useUserStore((state) => state.clearUser);
 
   const {
     register,
@@ -28,23 +39,60 @@ export default function Dashboard() {
     formState: { errors },
   } = useForm<TaskFormData>();
 
-  async function fetchTasks() {
-    try {
-      setError("");
+  // Fetch Tasks
+  const {
+  data: tasks = [],
+  isPending: loading,
+  isError,
+} = useQuery<Task[]>({
+  queryKey: ["tasks"],
+  queryFn: getTasks,
+});
 
-      const data = await getTasks();
-      setTasks(data);
-    } catch (error) {
+  // Add Task
+  const addTaskMutation = useMutation({
+    mutationFn: (formData: TaskFormData) =>
+      createTask(formData.title.trim(), formData.priority),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      reset();
+    },
+
+    onError: (error) => {
       console.log(error);
-      setError("Could not load tasks.");
-    } finally {
-      setLoading(false);
-    }
-  }
+      setError("Could not add task.");
+    },
+  });
 
-  useEffect(() => {
-    fetchTasks();
-  }, []);
+  // Update Task
+  const updateTaskMutation = useMutation({
+    mutationFn: (task: (typeof tasks)[number]) =>
+      updateTask(task._id, !task.completed),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
+
+    onError: (error) => {
+      console.log(error);
+      setError("Could not update task.");
+    },
+  });
+
+  // Delete Task
+  const deleteTaskMutation = useMutation({
+    mutationFn: (id: string) => deleteTask(id),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
+
+    onError: (error) => {
+      console.log(error);
+      setError("Could not delete task.");
+    },
+  });
 
   async function handleLogout() {
     try {
@@ -59,6 +107,7 @@ export default function Dashboard() {
         throw new Error("Logout failed");
       }
 
+      clearUser();
       window.location.href = "/signin";
     } catch (error) {
       console.log(error);
@@ -67,59 +116,19 @@ export default function Dashboard() {
     }
   }
 
-  async function addTask(formData: TaskFormData) {
-    try {
-      setSaving(true);
-      setError("");
-
-      const data = await createTask(
-        formData.title.trim(),
-        formData.priority
-      );
-
-      setTasks((previousTasks) => [data.task, ...previousTasks]);
-
-      reset();
-    } catch (error) {
-      console.log(error);
-      setError("Could not add task.");
-    } finally {
-      setSaving(false);
-    }
+  function addTask(formData: TaskFormData) {
+    setError("");
+    addTaskMutation.mutate(formData);
   }
 
-  async function toggleTask(task: Task) {
-    try {
-      setError("");
-
-      await updateTask(task._id, !task.completed);
-
-      setTasks((previousTasks) =>
-        previousTasks.map((item) =>
-          item._id === task._id
-            ? { ...item, completed: !item.completed }
-            : item
-        )
-      );
-    } catch (error) {
-      console.log(error);
-      setError("Could not update task.");
-    }
+  function toggleTask(task: (typeof tasks)[number]) {
+    setError("");
+    updateTaskMutation.mutate(task);
   }
 
-  async function removeTask(id: string) {
-    try {
-      setError("");
-
-      await deleteTask(id);
-
-      setTasks((previousTasks) =>
-        previousTasks.filter((task) => task._id !== id)
-      );
-    } catch (error) {
-      console.log(error);
-      setError("Could not delete task.");
-    }
+  function removeTask(id: string) {
+    setError("");
+    deleteTaskMutation.mutate(id);
   }
 
   const completedTasks = tasks.filter(
@@ -132,12 +141,26 @@ export default function Dashboard() {
       <header className={UI_STYLES.header}>
         <h1 className={UI_STYLES.logo}>TaskFlow</h1>
 
-        <Button
-          text={loggingOut ? "Logging out..." : "Logout"}
-          variant="danger"
-          onClick={handleLogout}
-          disabled={loggingOut}
-        />
+        <div className={UI_STYLES.headerActions}>
+          {user && (
+            <div className={UI_STYLES.userInfo}>
+              <p className={UI_STYLES.userName}>
+                {user.name}
+              </p>
+
+              <p className={UI_STYLES.userEmail}>
+                {user.email}
+              </p>
+            </div>
+          )}
+
+          <Button
+            text={loggingOut ? "Logging out..." : "Logout"}
+            variant="danger"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          />
+        </div>
       </header>
 
       {/* Dashboard Heading */}
@@ -145,7 +168,7 @@ export default function Dashboard() {
         <h2 className={UI_STYLES.pageHeading}>Dashboard</h2>
 
         <p className={`mt-2 ${UI_STYLES.mutedText}`}>
-          Welcome! Manage your daily tasks here.
+          Welcome, {user?.name}!
         </p>
       </section>
 
@@ -228,17 +251,19 @@ export default function Dashboard() {
           </div>
 
           <Button
-            text={saving ? "Adding..." : "Add Task"}
+            text={
+              addTaskMutation.isPending ? "Adding..." : "Add Task"
+            }
             type="submit"
-            disabled={saving}
+            disabled={addTaskMutation.isPending}
           />
         </form>
       </section>
 
       {/* Error Message */}
-      {error && (
+      {(error || isError) && (
         <p className={UI_STYLES.errorMessage}>
-          {error}
+          {error || "Could not load tasks."}
         </p>
       )}
 

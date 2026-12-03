@@ -23,6 +23,12 @@ export const UI_STYLES = {
     "flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-800 p-4",
   taskActions: "flex gap-2",
 
+  // User information in Dashboard Header
+  headerActions: "flex items-center gap-4",
+  userInfo: "text-right",
+  userName: "font-semibold",
+  userEmail: "text-sm text-slate-400",
+
   // Common inputs
   input:
     "w-full rounded-lg border border-slate-700 bg-slate-800 p-3 outline-none focus:border-blue-500",
@@ -71,8 +77,7 @@ export const UI_STYLES = {
     "flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white",
   signUpTitle: "text-center text-3xl font-bold",
 
-
-    // Landing Page
+  // Landing Page
   landingPage: "min-h-screen bg-slate-950 text-white",
   landingNav: "flex items-center justify-between px-10 py-6",
   landingNavLinks: "flex gap-4",

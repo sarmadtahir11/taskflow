@@ -1,16 +1,22 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import type { SignInFormData } from "@/types";
 import { UI_STYLES } from "@/constants";
 import Button from "@/components/Button";
+import { useUserStore } from "@/store/userStore";
 
 export default function SignIn() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const router = useRouter();
+  const setUser = useUserStore((state) => state.setUser);
 
   const {
     register,
@@ -37,6 +43,8 @@ export default function SignIn() {
         setMessage(data.error || "Login failed");
         return;
       }
+
+      setUser(data.user);
 
       setMessage("Login successful!");
       window.location.href = "/dashboard";
