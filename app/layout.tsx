@@ -14,10 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "taskflow",
-  description: "Manage your tasks with TaskFlow",
-};
+  title: "TaskFlow – Manage Your Tasks Efficiently",
+  description:
+    "Organize your tasks, set priorities, track progress, and stay productive with TaskFlow.",
 
+  openGraph: {
+    title: "TaskFlow – Manage Your Tasks Efficiently",
+    description:
+      "Organize your tasks, set priorities, track progress, and stay productive with TaskFlow.",
+    siteName: "TaskFlow",
+    type: "website",
+  },
+};
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

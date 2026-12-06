@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import {
   useQuery,
@@ -25,7 +25,6 @@ export default function Dashboard() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
 
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   const user = useUserStore((state) => state.user);
@@ -40,13 +39,13 @@ export default function Dashboard() {
 
   // Fetch Tasks
   const {
-  data: tasks = [],
-  isPending: loading,
-  isError,
-} = useQuery<Task[]>({
-  queryKey: ["tasks"],
-  queryFn: getTasks,
-});
+    data: tasks = [],
+    isPending: loading,
+    isError,
+  } = useQuery<Task[]>({
+    queryKey: ["tasks"],
+    queryFn: getTasks,
+  });
 
   // Add Task
   const addTaskMutation = useMutation({
@@ -66,7 +65,7 @@ export default function Dashboard() {
 
   // Update Task
   const updateTaskMutation = useMutation({
-    mutationFn: (task: (typeof tasks)[number]) =>
+    mutationFn: (task: Task) =>
       updateTask(task._id, !task.completed),
 
     onSuccess: () => {
@@ -120,7 +119,7 @@ export default function Dashboard() {
     addTaskMutation.mutate(formData);
   }
 
-  function toggleTask(task: (typeof tasks)[number]) {
+  function toggleTask(task: Task) {
     setError("");
     updateTaskMutation.mutate(task);
   }
