@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

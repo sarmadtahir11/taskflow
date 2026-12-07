@@ -11,3 +11,4 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: "https://taskflow-lac-chi.vercel.app/sitemap.xml",
   };
 }
+
